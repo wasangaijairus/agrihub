@@ -1,0 +1,271 @@
+# ============================================
+# AgriHub Security Configuration (.htaccess)
+# ============================================
+# This file implements security measures to protect
+# the AgriHub website from common attack methods
+# ============================================
+
+# ------------------------------------------------
+# 1. SERVER MISCONFIGURATIONS - Prevent Raw File Serving
+# ------------------------------------------------
+
+# Disable server signature
+ServerSignature Off
+
+# Disable directory listing (prevent browsing)
+Options -Indexes
+
+# Block access to sensitive server files
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Only allow specific file types to be served
+<FilesMatch "\.(jpg|jpeg|png|gif|svg|ico|css|js|html|json|woff|woff2|ttf|eot|mp4|webm|pdf)$">
+    Order allow,deny
+    Allow from all
+</FilesMatch>
+
+# Block access to configuration and script files
+<FilesMatch "\.(ini|conf|sql|log|sh|bat|cmd|pl|cgi|py|rb)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# ------------------------------------------------
+# 2. LOCAL FILE INCLUSION (LFI) - Input Sanitization
+# ------------------------------------------------
+
+# Block path traversal attempts
+# This prevents attackers from using ../ to access files outside web root
+RewriteCond %{QUERY_STRING} (\.\./) [OR]
+RewriteCond %{QUERY_STRING} (%2e%2e/) [OR]
+RewriteCond %{QUERY_STRING} (etc/passwd) [OR]
+RewriteCond %{QUERY_STRING} (etc/shadow) [OR]
+RewriteCond %{QUERY_STRING} (boot.ini) [OR]
+RewriteCond %{QUERY_STRING} (windows/win.ini) [OR]
+RewriteCond %{QUERY_STRING} (http://) [OR]
+RewriteCond %{QUERY_STRING} (https://) [OR]
+RewriteCond %{QUERY_STRING} (ftp://)
+RewriteRule ^.*$ - [F,L]
+
+# Block null byte injection
+RewriteCond %{QUERY_STRING} (%00) [OR]
+RewriteCond %{QUERY_STRING} (\0) [OR]
+RewriteCond %{QUERY_STRING} (\x00)
+RewriteRule ^.*$ - [F,L]
+
+# Block base64 encoding attempts
+RewriteCond %{QUERY_STRING} (base64_decode) [OR]
+RewriteCond %{QUERY_STRING} (base64_encode) [OR]
+RewriteCond %{QUERY_STRING} (<script) [OR]
+RewriteCond %{QUERY_STRING} (eval\() [OR]
+RewriteCond %{QUERY_STRING} (exec\() [OR]
+RewriteCond %{QUERY_STRING} (system\() [OR]
+RewriteCond %{QUERY_STRING} (passthru\) [OR]
+RewriteCond %{QUERY_STRING} (shell_exec\) [OR]
+RewriteCond %{QUERY_STRING} (proc_open) [OR]
+RewriteCond %{QUERY_STRING} (popen) [OR]
+RewriteCond %{QUERY_STRING} (curl_exec) [OR]
+RewriteCond %{QUERY_STRING} (curl_multi_exec) [OR]
+RewriteCond %{QUERY_STRING} (parse_ini_file) [OR]
+RewriteCond %{QUERY_STRING} (show_source) [OR]
+RewriteCond %{QUERY_STRING} (file_get_contents) [OR]
+RewriteCond %{QUERY_STRING} (file_put_contents) [OR]
+RewriteCond %{QUERY_STRING} (fopen) [OR]
+RewriteCond %{QUERY_STRING} (fread) [OR]
+RewriteCond %{QUERY_STRING} (fwrite) [OR]
+RewriteCond %{QUERY_STRING} (readfile) [OR]
+RewriteCond %{QUERY_STRING} (unserialize)
+RewriteRule ^.*$ - [F,L]
+
+# ------------------------------------------------
+# 3. EXPOSED REPOSITORIES - Block .git/.svn Access
+# ------------------------------------------------
+
+# Block access to .git directory and files
+<FilesMatch "(^|/)\.git">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block .gitignore, .gitattributes, .gitmodules
+<FilesMatch "\.git(ignore|attributes|modules|config)">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block .svn directory
+<FilesMatch "(^|/)\.svn">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block .hg (Mercurial)
+<FilesMatch "(^|/)\.hg">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block .bzr (Bazaar)
+<FilesMatch "(^|/)\.bzr">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block .env files (environment variables)
+<FilesMatch "\.env$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block .htaccess and .htpasswd
+<FilesMatch "^\.ht">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block backup files
+<FilesMatch "\.(bak|config|sql|fla|psd|ini|log|sh|inc|swp|dist)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block composer files
+<FilesMatch "(^|/)composer\.(json|lock)">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block package files (npm/yarn)
+<FilesMatch "(^|/)package\.(json|lock)">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# ------------------------------------------------
+# 4. SOCIAL ENGINEERING - Security Headers
+# ------------------------------------------------
+
+# X-Frame-Options: Prevent clickjacking attacks
+# Set to SAMEORIGIN to allow framing only from same domain
+Header set X-Frame-Options "SAMEORIGIN"
+
+# X-Content-Type-Options: Prevent MIME-type sniffing
+Header set X-Content-Type-Options "nosniff"
+
+# X-XSS-Protection: Enable cross-site scripting filter
+Header set X-XSS-Protection "1; mode=block"
+
+# Referrer-Policy: Control referrer information
+Header set Referrer-Policy "strict-origin-when-cross-origin"
+
+# Permissions-Policy: Control browser features
+Header set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=()"
+
+# Content-Security-Policy (CSP): Prevent XSS and data injection
+Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.gstatic.com https://cdnjs.cloudflare.com https://*.firebaseio.com https://www.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; connect-src 'self' https://*.firebaseio.com https://*.googleapis.com wss: https:; frame-src 'self' https://*.firebaseio.com https://*.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self';"
+
+# Strict-Transport-Security (HSTS): Enforce HTTPS
+Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+# -----------------------------------------------
+# 5. COMPROMISED CREDENTIALS - Protection Measures
+# -----------------------------------------------
+
+# Prevent caching of sensitive pages
+<IfModule mod_headers.c>
+    # Cache control for sensitive pages
+    <FilesMatch "(login|register|change-password|forgot-password|admin|dashboard)">
+        Header set Cache-Control "no-store, no-cache, must-revalidate, proxy-revalidate, private"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+    </FilesMatch>
+</IfModule>
+
+# Session security headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "DENY"
+    Header set X-XSS-Protection "0"
+</IfModule>
+
+# ------------------------------------------------
+# ADDITIONAL SECURITY MEASURES
+# ------------------------------------------------
+
+# Disable HTTP TRACE method (prevents XST attacks)
+<IfModule mod_rewrite.c>
+    RewriteCond %{REQUEST_METHOD} ^TRACE
+    RewriteRule .* - [F]
+</IfModule>
+
+# Disable HTTP TRACK method
+<IfModule mod_rewrite.c>
+    RewriteCond %{REQUEST_METHOD} ^TRACK
+    RewriteRule .* - [F]
+</IfModule>
+
+# Disable OPTIONS method (optional, can break CORS)
+# Uncomment the following lines if you don't need OPTIONS
+# <IfModule mod_rewrite.c>
+#     RewriteCond %{REQUEST_METHOD} ^OPTIONS
+#     RewriteRule .* - [F]
+# </IfModule>
+
+# Block access to specific file extensions
+<FilesMatch "\.(md|markdown|txt|xml|xsl|rss|atom)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block PHP execution in uploads directory (if exists)
+# Uncomment the following lines if you have an uploads folder
+# <IfModule mod_php.c>
+#     <Directory "uploads">
+#         php_flag engine off
+#         RemoveHandler .php .php3 .php4 .php5 .phtml
+#         RemoveType .php
+#     </Directory>
+# </IfModule>
+
+# ------------------------------------------------
+# ERROR DOCUMENT CUSTOMIZATION
+# ------------------------------------------------
+
+# Custom error pages (optional - create these files)
+ErrorDocument 403 /403.html
+ErrorDocument 404 /404.html
+ErrorDocument 500 /500.html
+
+# ------------------------------------------------
+# PERFORMANCE OPTIMIZATION (Optional)
+# ------------------------------------------------
+
+# Enable Keep-Alive
+<IfModule mod_headers.c>
+    Header set Connection keep-alive
+</IfModule>
+
+# Enable compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json
+</IfModule>
+
+# Browser caching
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpg "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/svg "access plus 1 year"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType application/pdf "access plus 1 month"
+</IfModule>
+
+# ================================================
+# END OF SECURITY CONFIGURATION
+# ================================================

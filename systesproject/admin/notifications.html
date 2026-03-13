@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta http-equiv="X-Frame-Options" content="SAMEORIGIN">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Notifications - AgriHub Admin</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#1a237e">
+    <meta name="description" content="View and manage notifications on AgriHub admin.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="AgriHub Admin">
+    <meta name="application-name" content="AgriHub Admin">
+    <meta name="msapplication-TileColor" content="#1a237e">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="../manifest.json">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="../images/agrihublogo.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/agrihublogo.png">
+    <style>
+        /* Round app icon styling */
+        .apple-touch-icon, link[rel="apple-touch-icon"] {
+            border-radius: 50%;
+            -webkit-border-radius: 50%;
+        }
+    </style>
+    
+    <!-- Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('../service-worker.js')
+                    .then(registration => console.log('ServiceWorker registered: ', registration.scope))
+                    .catch(error => console.log('ServiceWorker registration failed: ', error));
+            });
+        }
+    </script>
+    
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --admin-primary: #1a237e;
+            --admin-dark: #0d1642;
+            --admin-light: #3949ab;
+        }
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; }
+        .admin-container { display: flex; min-height: 100vh; }
+        .admin-sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, var(--admin-primary), var(--admin-dark));
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .admin-sidebar-header { padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); text-align: center; }
+        .admin-sidebar-header h2 { margin: 0; font-size: 1.3rem; }
+        .admin-sidebar-menu { list-style: none; padding: 0; margin: 0; }
+        .admin-sidebar-menu li { border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .admin-sidebar-menu li a { display: flex; align-items: center; padding: 1rem 1.5rem; color: white; text-decoration: none; transition: all 0.3s; gap: 10px; }
+        .admin-sidebar-menu li a:hover, .admin-sidebar-menu li a.active { background: rgba(255,255,255,0.1); border-left: 3px solid #4CAF50; }
+        .admin-main { flex: 1; margin-left: 260px; padding: 0; }
+        .admin-header { background: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .admin-header h1 { margin: 0; font-size: 1.5rem; color: var(--admin-primary); }
+        .admin-content { padding: 2rem; }
+        
+        .notification-badge {
+            background: red;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 8px;
+            font-size: 0.75rem;
+            margin-left: 8px;
+        }
+        
+        .messages-list { background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .message-item {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+        }
+        .message-item:hover { box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .message-item.unread { border-left: 4px solid var(--admin-primary); background: #f8f9ff; }
+        .message-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem; }
+        .message-name { font-weight: 600; color: var(--admin-primary); font-size: 1.1rem; }
+        .message-date { font-size: 0.85rem; color: #666; }
+        .message-email { font-size: 0.9rem; color: #666; margin-bottom: 0.5rem; }
+        .message-subject { font-weight: 600; margin-bottom: 0.5rem; color: #333; }
+        .message-content { color: #555; line-height: 1.6; margin-bottom: 1rem; }
+        .message-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-primary { background: var(--admin-primary); color: white; }
+        .btn-primary:hover { background: var(--admin-light); }
+        .btn-success { background: #28a745; color: white; }
+        .btn-success:hover { background: #218838; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-danger:hover { background: #c82333; }
+        
+        .reply-section {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+            display: none;
+        }
+        .reply-section.show { display: block; }
+        .reply-section textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            resize: vertical;
+            min-height: 80px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .replies-list { margin-top: 1rem; }
+        .reply-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 0.5rem;
+            border-left: 3px solid #4CAF50;
+        }
+        .reply-item.admin-reply { border-left-color: var(--admin-primary); background: #e8eaf6; }
+        .reply-header { display: flex; justify-content: space-between; margin-bottom: 0.5rem; }
+        .reply-author { font-weight: 600; font-size: 0.9rem; }
+        .reply-date { font-size: 0.8rem; color: #666; }
+        .reply-content { font-size: 0.95rem; color: #333; }
+        
+        .empty-state { text-align: center; padding: 3rem; color: #666; }
+        .empty-state i { font-size: 4rem; color: #ddd; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <aside class="admin-sidebar">
+            <div class="admin-sidebar-header">
+                <h2><i class="fas fa-shield-alt"></i> Admin Panel</h2>
+                <p>Notifications & Messages</p>
+            </div>
+            <ul class="admin-sidebar-menu">
+                <li><a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="notifications.html" class="active"><i class="fas fa-bell"></i> Notifications <span id="unreadBadge"></span></a></li>
+                <li><a href="#" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </aside>
+        
+        <main class="admin-main">
+            <header class="admin-header">
+                <h1><i class="fas fa-bell"></i> Messages & Notifications</h1>
+                <div>
+                    <button class="btn btn-primary" onclick="markAllRead()">
+                        <i class="fas fa-check-double"></i> Mark All Read
+                    </button>
+                </div>
+            </header>
+            
+            <div class="admin-content">
+                <div class="messages-list" id="messagesContainer">
+                    <!-- Messages will be loaded here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Check if admin is logged in
+        document.addEventListener('DOMContentLoaded', function() {
+            const admin = localStorage.getItem('agrihub_admin');
+            if (!admin) {
+                window.location.href = 'login.html';
+                return;
+            }
+            loadMessages();
+            updateBadge();
+        });
+
+        function logoutAdmin() {
+            localStorage.removeItem('agrihub_admin');
+            window.location.href = 'login.html';
+        }
+
+        function updateBadge() {
+            const messages = JSON.parse(localStorage.getItem('agrihub_messages') || '[]');
+            const unread = messages.filter(m => m.status === 'unread').length;
+            const badge = document.getElementById('unreadBadge');
+            if (unread > 0) {
+                badge.innerHTML = '<span class="notification-badge">' + unread + '</span>';
+            } else {
+                badge.innerHTML = '';
+            }
+        }
+
+        function loadMessages() {
+            const messages = JSON.parse(localStorage.getItem('agrihub_messages') || '[]');
+            const container = document.getElementById('messagesContainer');
+            
+            if (messages.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h3>No Messages Yet</h3>
+                        <p>Messages from users will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = messages.map(msg => {
+                const date = new Date(msg.createdAt).toLocaleString();
+                const unreadClass = msg.status === 'unread' ? 'unread' : '';
+                const repliesHtml = msg.replies && msg.replies.length > 0 
+                    ? msg.replies.map(reply => `
+                        <div class="reply-item ${reply.isAdmin ? 'admin-reply' : ''}">
+                            <div class="reply-header">
+                                <span class="reply-author">${reply.isAdmin ? '<i class="fas fa-user-shield"></i> Admin' : reply.author}</span>
+                                <span class="reply-date">${new Date(reply.createdAt).toLocaleString()}</span>
+                            </div>
+                            <div class="reply-content">${reply.content}</div>
+                        </div>
+                    `).join('')
+                    : '';
+                
+                return `
+                    <div class="message-item ${unreadClass}" id="msg_${msg.id}">
+                        <div class="message-header">
+                            <div>
+                                <span class="message-name">${msg.name}</span>
+                                ${msg.status === 'unread' ? '<span style="background: var(--admin-primary); color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.7rem; margin-left: 8px;">NEW</span>' : ''}
+                            </div>
+                            <span class="message-date">${date}</span>
+                        </div>
+                        <div class="message-email"><i class="fas fa-envelope"></i> ${msg.email}</div>
+                        <div class="message-subject"><i class="fas fa-tag"></i> ${msg.subject}</div>
+                        <div class="message-content">${msg.message}</div>
+                        
+                        ${repliesHtml ? '<div class="replies-list">' + repliesHtml + '</div>' : ''}
+                        
+                        <div class="message-actions">
+                            <button class="btn btn-primary" onclick="toggleReply('${msg.id}')">
+                                <i class="fas fa-reply"></i> Reply
+                            </button>
+                            <button class="btn btn-success" onclick="markRead('${msg.id}')">
+                                <i class="fas fa-check"></i> ${msg.status === 'unread' ? 'Mark Read' : 'Already Read'}
+                            </button>
+                            <button class="btn btn-danger" onclick="deleteMessage('${msg.id}')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                        
+                        <div class="reply-section" id="reply_${msg.id}">
+                            <textarea id="replyText_${msg.id}" placeholder="Write your reply..."></textarea>
+                            <button class="btn btn-primary" onclick="sendReply('${msg.id}')">
+                                <i class="fas fa-paper-plane"></i> Send Reply
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleReply(msgId) {
+            const replySection = document.getElementById('reply_' + msgId);
+            replySection.classList.toggle('show');
+        }
+
+        function sendReply(msgId) {
+            const replyText = document.getElementById('replyText_' + msgId).value.trim();
+            if (!replyText) {
+                alert('Please write a reply message.');
+                return;
+            }
+            
+            const messages = JSON.parse(localStorage.getItem('agrihub_messages') || '[]');
+            const msgIndex = messages.findIndex(m => m.id === msgId);
+            
+            if (msgIndex !== -1) {
+                if (!messages[msgIndex].replies) {
+                    messages[msgIndex].replies = [];
+                }
+                
+                messages[msgIndex].replies.push({
+                    author: 'Admin',
+                    content: replyText,
+                    isAdmin: true,
+                    createdAt: new Date().toISOString()
+                });
+                
+                localStorage.setItem('agrihub_messages', JSON.stringify(messages));
+                loadMessages();
+                alert('Reply sent successfully!');
+            }
+        }
+
+        function markRead(msgId) {
+            const messages = JSON.parse(localStorage.getItem('agrihub_messages') || '[]');
+            const msgIndex = messages.findIndex(m => m.id === msgId);
+            
+            if (msgIndex !== -1) {
+                messages[msgIndex].status = 'read';
+                localStorage.setItem('agrihub_messages', JSON.stringify(messages));
+                loadMessages();
+                updateBadge();
+            }
+        }
+
+        function markAllRead() {
+            const messages = JSON.parse(localStorage.getItem('agrihub_messages') || '[]');
+            messages.forEach(msg => msg.status = 'read');
+            localStorage.setItem('agrihub_messages', JSON.stringify(messages));
+            loadMessages();
+            updateBadge();
+            alert('All messages marked as read!');
+        }
+
+        function deleteMessage(msgId) {
+            if (!confirm('Are you sure you want to delete this message?')) return;
+            
+            let messages = JSON.parse(localStorage.getItem('agrihub_messages') || '[]');
+            messages = messages.filter(m => m.id !== msgId);
+            localStorage.setItem('agrihub_messages', JSON.stringify(messages));
+            loadMessages();
+            updateBadge();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+{
+  "name": "AgriHub - Agricultural Marketplace",
+  "short_name": "AgriHub",
+  "description": "Connect farmers with buyers - Buy and sell agricultural products",
+  "start_url": "/home.html",
+  "display": "standalone",
+  "background_color": "#2E7D32",
+  "theme_color": "#4CAF50",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "images/agrihublogo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "images/agrihublogo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "images/agrihublogo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "round"
+    },
+    {
+      "src": "images/agrihublogo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "round"
+    }
+  ],
+  "categories": ["shopping", "agriculture", "business"],
+  "lang": "en",
+  "dir": "ltr",
+  "prefer_related_applications": false,
+  "screenshots": [
+    {
+      "src": "images/agrihublogo.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "AgriHub Home"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Home",
+      "short_name": "Home",
+      "description": "Go to AgriHub Home",
+      "url": "/home.html",
+      "icons": [{ "src": "images/agrihublogo.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Products",
+      "short_name": "Products",
+      "description": "Browse Agricultural Products",
+      "url": "/products.html",
+      "icons": [{ "src": "images/agrihublogo.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Sell",
+      "short_name": "Sell",
+      "description": "Sell Your Products",
+      "url": "/sell.html",
+      "icons": [{ "src": "images/agrihublogo.png", "sizes": "96x96" }]
+    }
+  ]
+}

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta http-equiv="X-Frame-Options" content="SAMEORIGIN">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Register - Agriculture Hub Uganda</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#2E7D32">
+    <meta name="description" content="Register as a farmer or buyer on AgriHub marketplace.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="AgriHub">
+    <meta name="application-name" content="AgriHub">
+    <meta name="msapplication-TileColor" content="#2E7D32">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="images/agrihublogo.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/agrihublogo.png">
+    <style>
+        /* Round app icon styling */
+        .apple-touch-icon, link[rel="apple-touch-icon"] {
+            border-radius: 50%;
+            -webkit-border-radius: 50%;
+        }
+    </style>
+    
+    <!-- Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(registration => console.log('ServiceWorker registered: ', registration.scope))
+                    .catch(error => console.log('ServiceWorker registration failed: ', error));
+            });
+        }
+    </script>
+    
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Firebase SDKs (Compat version for script tag usage) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+</head>
+<body>
+    <!-- Header / Navigation -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <a href="home.html" style="text-decoration: none;">
+                        <img src="images/agrihublogo.png" alt="AgriHub Logo" style="height: 70px; width: 70px; border-radius: 50%; object-fit: cover;">
+                    </a>
+                </div>
+                <div class="menu-toggle" onclick="toggleMenu()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <nav id="mainNav">
+                    <ul>
+                        <li><a href="home.html">Home</a></li>
+                        <li><a href="products.html">Products</a></li>
+                        <li><a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart</a></li>
+                        <li><a href="sell.html">Sell Product</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                        <li><a href="about.html">About</a></li>
+                        <li><a href="login.html" class="btn btn-primary">Login</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <div class="container">
+            <section>
+                <div class="auth-container">
+                    <div class="auth-header">
+                        <h2><i class="fas fa-user-plus"></i> Create Account</h2>
+                        <p>Join Agriculture Hub Uganda today</p>
+                    </div>
+
+                    <!-- Alert Messages -->
+                    <div id="alertMessage"></div>
+
+                    <!-- Registration Form -->
+                    <form id="registerForm" onsubmit="submitRegister(event)">
+                        <div class="form-group">
+                            <label for="userType">I want to:</label>
+                            <select name="userType" id="userType" required onchange="toggleUserFields()">
+                                <option value="">Select Account Type</option>
+                                <option value="farmer">Sell Products (Farmer)</option>
+                                <option value="buyer">Buy Products (Buyer)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="name">Full Name *</label>
+                            <input type="text" id="name" name="name" placeholder="Your full name" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="email">Email Address *</label>
+                                <input type="email" id="email" name="email" placeholder="your@email.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Phone Number *</label>
+                                <input type="tel" id="phone" name="phone" placeholder="e.g., 0772123456" required>
+                            </div>
+                        </div>
+
+                        <!-- Farmer-specific fields -->
+                        <div id="farmerFields" style="display: none;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="district">District *</label>
+                                    <input type="text" id="district" name="district" placeholder="e.g., Luweero">
+                                </div>
+                                <div class="form-group">
+                                    <label for="region">Region *</label>
+                                    <select id="region" name="region">
+                                        <option value="">Select Region</option>
+                                        <option value="central">Central Uganda</option>
+                                        <option value="eastern">Eastern Uganda</option>
+                                        <option value="western">Western Uganda</option>
+                                        <option value="northern">Northern Uganda</option>
+                                        <option value="south-western">South Western Uganda</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="farmType">Farm Type</label>
+                                <select id="farmType" name="farmType">
+                                    <option value="">Select Farm Type</option>
+                                    <option value="small">Small-scale (Less than 5 acres)</option>
+                                    <option value="medium">Medium-scale (5-20 acres)</option>
+                                    <option value="large">Large-scale (More than 20 acres)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="mainCrops">Main Crops Grown</label>
+                                <input type="text" id="mainCrops" name="mainCrops" placeholder="e.g., Maize, Beans, Cassava">
+                            </div>
+                        </div>
+
+                        <!-- Buyer-specific fields -->
+                        <div id="buyerFields" style="display: none;">
+                            <div class="form-group">
+                                <label for="businessType">Business Type</label>
+                                <select id="businessType" name="businessType">
+                                    <option value="">Select Business Type</option>
+                                    <option value="individual">Individual/Personal</option>
+                                    <option value="retailer">Retailer</option>
+                                    <option value="wholesaler">Wholesaler</option>
+                                    <option value="processor">Processor</option>
+                                    <option value="exporter">Exporter</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="businessName">Business Name</label>
+                                <input type="text" id="businessName" name="businessName" placeholder="Your business name (optional)">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="password">Password *</label>
+                                <div style="position: relative;">
+                                    <input type="password" id="password" name="password" placeholder="Create a password" required minlength="6">
+                                    <i class="fas fa-eye" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer;" onclick="togglePassword('password')"></i>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="confirmPassword">Confirm Password *</label>
+                                <div style="position: relative;">
+                                    <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm your password" required>
+                                    <i class="fas fa-eye" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer;" onclick="togglePassword('confirmPassword')"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="terms" required> 
+                                I agree to the <a href="#" style="color: var(--primary-color);">Terms and Conditions</a> and <a href="#" style="color: var(--primary-color);">Privacy Policy</a>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            <i class="fas fa-user-plus"></i> Create Account
+                        </button>
+
+                        <!-- Social Login -->
+                        <div style="margin-top: 1.5rem;">
+                            <p style="text-align: center; color: var(--text-light); margin-bottom: 1rem;">Or continue with</p>
+                            <button class="btn btn-outline" style="width: 100%;" onclick="guestLogin()">
+                                <i class="fas fa-user"></i> Continue as Guest
+                            </button>
+                        </div>
+
+                        <div class="auth-switch">
+                            <p>Already have an account? <a href="login.html">Login here</a></p>
+                        </div>
+                        
+                        <!-- Support Link -->
+                        <div class="auth-switch" style="margin-top: 1rem;">
+                            <p>Need help? <a href="mailto:agrihubu@gmail.com">Contact Support</a></p>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Agriculture Hub Uganda. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Firebase Auth -->
+    <script src="firebase-client.js"></script>
+    <script src="script.js"></script>
+    <script>
+        function toggleUserFields() {
+            const userType = document.getElementById('userType').value;
+            const farmerFields = document.getElementById('farmerFields');
+            const buyerFields = document.getElementById('buyerFields');
+            
+            if (userType === 'farmer') {
+                farmerFields.style.display = 'block';
+                buyerFields.style.display = 'none';
+            } else if (userType === 'buyer') {
+                farmerFields.style.display = 'none';
+                buyerFields.style.display = 'block';
+            } else {
+                farmerFields.style.display = 'none';
+                buyerFields.style.display = 'none';
+            }
+        }
+        
+        // Firebase OAuth login
+        async function socialLogin(provider) {
+            try {
+                if (provider === 'google') {
+                    const result = await signInWithGoogle();
+                    if (result.error) {
+                        showAlert(result.error, 'error');
+                    } else if (result.data) {
+                        // Login successful
+                        const userData = {
+                            id: result.data.user.uid,
+                            email: result.data.user.email,
+                            userType: 'buyer',
+                            name: result.data.user.full_name || result.data.user.email.split('@')[0]
+                        };
+                        loginUser(userData);
+                        showAlert('Login successful! Redirecting...', 'success');
+                        setTimeout(() => {
+                            window.location.href = 'dashboard-buyer.html';
+                        }, 1000);
+                    }
+                } else {
+                    showAlert(provider + ' login is not configured. Please use email registration.', 'info');
+                }
+            } catch (error) {
+                console.error('OAuth error:', error);
+                showAlert('Social login is not configured. Please use email registration.', 'error');
+            }
+        }
+        
+        function guestLogin() {
+            showAlert('Guest login is not available with Firebase. Please register a new account.', 'info');
+        }
+    </script>
+</body>
+</html>

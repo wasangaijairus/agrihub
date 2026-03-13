@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta http-equiv="X-Frame-Options" content="SAMEORIGIN">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>About Us - Agriculture Hub Uganda</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#2E7D32">
+    <meta name="description" content="Learn about AgriHub - Uganda's leading agricultural marketplace connecting farmers with buyers.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="AgriHub">
+    <meta name="application-name" content="AgriHub">
+    <meta name="msapplication-TileColor" content="#2E7D32">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="images/agrihublogo.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/agrihublogo.png">
+    <style>
+        /* Round app icon styling */
+        .apple-touch-icon, link[rel="apple-touch-icon"] {
+            border-radius: 50%;
+            -webkit-border-radius: 50%;
+        }
+    </style>
+    
+    <!-- Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(registration => console.log('ServiceWorker registered: ', registration.scope))
+                    .catch(error => console.log('ServiceWorker registration failed: ', error));
+            });
+        }
+    </script>
+    
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header / Navigation -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <a href="home.html" style="text-decoration: none;">
+                        <img src="images/agrihublogo.png" alt="AgriHub Logo" style="height: 70px; width: 70px; border-radius: 50%; object-fit: cover;">
+                    </a>
+                </div>
+                <div class="menu-toggle" onclick="toggleMenu()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <nav id="mainNav">
+                    <ul>
+                        <li><a href="home.html">Home</a></li>
+                        <li><a href="products.html">Products</a></li>
+                        <li><a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart</a></li>
+                        <li><a href="sell.html">Sell Product</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                        <li><a href="about.html" class="active">About</a></li>
+                        <li><a href="login.html" class="btn btn-primary">Login</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <div class="container">
+            <section class="hero" style="padding: 2rem 0; margin-bottom: 2rem;">
+                <h2 style="text-align: center;">About Agriculture Hub Uganda</h2>
+                <p style="text-align: center;">Connecting farmers to buyers for a better agricultural future</p>
+            </section>
+
+            <section>
+                <div class="about-content">
+                    <!-- Mission Section -->
+                    <div class="about-section" style="text-align: center;">
+                        <h3 style="text-align: center;"><i class="fas fa-bullseye"></i> Our Mission</h3>
+                        <p>To revolutionize agricultural trade in Uganda by creating a transparent, efficient, and accessible online marketplace that connects farmers directly with buyers, eliminating middlemen and promoting fair trade for sustainable economic growth.</p>
+                    </div>
+
+                    <!-- Vision Section -->
+                    <div class="about-section" style="text-align: center;">
+                        <h3 style="text-align: center;"><i class="fas fa-eye"></i> Our Vision</h3>
+                        <p>To become the leading agricultural e-commerce platform in East Africa, empowering Ugandan farmers with technology access and market opportunities while ensuring food security and economic prosperity for all stakeholders.</p>
+                    </div>
+
+                    <!-- Story Section -->
+                    <div class="about-section" style="text-align: center;">
+                        <h3 style="text-align: center;"><i class="fas fa-history"></i> Our Story</h3>
+                        <p>Agriculture Hub Uganda was founded in 2025 with a simple observation: Ugandan farmers were struggling to sell their produce at fair prices while consumers were paying high costs due to middlemen.</p>
+                        <br>
+                        <p>Our team of agricultural experts and technology innovators came together to create a solution that would bridge this gap. We developed a web-based platform that allows farmers to list their products directly and buyers to purchase with confidence.</p>
+                        <br>
+                        <p>Since launch, we've helped thousands of farmers across Uganda access better markets and increase their incomes. We're committed to continuous improvement and expanding our services to serve the agricultural community better.</p>
+                    </div>
+
+                    <!-- Values Section -->
+                    <div class="about-section" style="text-align: center;">
+                        <h3 style="text-align: center;"><i class="fas fa-heart"></i> Our Core Values</h3>
+                        <div class="features" style="margin-top: 1rem;">
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <i class="fas fa-handshake"></i>
+                                </div>
+                                <h4>Fairness</h4>
+                                <p>Ensuring equitable deals for both farmers and buyers</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <i class="fas fa-shield-alt"></i>
+                                </div>
+                                <h4>Trust</h4>
+                                <p>Building transparent and reliable transactions</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <h4>Community</h4>
+                                <p>Supporting local farmers and buyers</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <i class="fas fa-lightbulb"></i>
+                                </div>
+                                <h4>Innovation</h4>
+                                <p>Continuously improving our platform</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Objectives Section -->
+                    <div class="about-section">
+                        <h3><i class="fas fa-tasks"></i> Our Objectives</h3>
+                        <ul style="list-style: disc; margin-left: 2rem; margin-top: 1rem;">
+                            <li>Enable farmers to register and list agricultural products online</li>
+                            <li>Provide buyers with a convenient platform to search and purchase products</li>
+                            <li>Establish secure communication channels between farmers and buyers</li>
+                            <li>Ensure transparency in pricing and product availability</li>
+                            <li>Reduce post-harvest losses by connecting farmers to more buyers</li>
+                            <li>Promote fair trade and eliminate exploitation by middlemen</li>
+                        </ul>
+                    </div>
+
+                    <!-- Impact Section -->
+                    <div class="about-section">
+                        <h3><i class="fas fa-chart-line"></i> Our Impact</h3>
+                        <div class="stats-grid" style="margin-top: 1rem;">
+                            <div class="stat-card">
+                                <h3>000+</h3>
+                                <p>Farmers Registered</p>
+                            </div>
+                            <div class="stat-card">
+                                <h3>000+</h3>
+                                <p>Active Buyers</p>
+                            </div>
+                            <div class="stat-card">
+                                <h3>000+</h3>
+                                <p>Products Listed</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Team Section -->
+                    <div class="about-section">
+                        <h3><i class="fas fa-users"></i> Our Team</h3>
+                        <p style="margin-bottom: 1rem;">We are a dedicated team of professionals passionate about transforming Uganda's agricultural sector.</p>
+                        <div class="team-grid">
+                            <div class="team-member">
+                                <img src="https://via.placeholder.com/150x150?text=CEO" alt="Team Member">
+                                <h4>John Okello</h4>
+                                <p>Executive Director</p>
+                            </div>
+                            <div class="team-member">
+                                <img src="https://via.placeholder.com/150x150?text=Agr" alt="Team Member">
+                                <h4>Sarah Namukuru</h4>
+                                <p>Agricultural Specialist</p>
+                            </div>
+                            <div class="team-member">
+                                <img src="https://via.placeholder.com/150x150?text=Tech" alt="Team Member">
+                                <h4>David Mugisha</h4>
+                                <p>Technology Lead</p>
+                            </div>
+                            <div class="team-member">
+                                <img src="https://via.placeholder.com/150x150?text=Ops" alt="Team Member">
+                                <h4>Grace Atieno</h4>
+                                <p>Operations Manager</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Partners Section -->
+                    <div class="about-section">
+                        <h3><i class="fas fa-handshake"></i> Our Partners</h3>
+                        <div style="display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem;">
+                            <div style="text-align: center; padding: 1rem;">
+                                <img src="bugma logo.png" alt="Bugema University" style="width: 120px; height: 120px; object-fit: contain; border-radius: 10px;">
+                                <p style="margin-top: 0.5rem; font-weight: bold;">Bugema University</p>
+                            </div>
+                            <div style="text-align: center; padding: 1rem;">
+                                <img src="undp.jpg" alt="UNDP Uganda" style="width: 120px; height: 120px; object-fit: contain; border-radius: 10px; background: white; padding: 10px;">
+                                <p style="margin-top: 0.5rem; font-weight: bold;">UNDP Uganda</p>
+                            </div>
+                            <div style="text-align: center; padding: 1rem;">
+                                <img src="download.jpg" alt="MTN Uganda" style="width: 120px; height: 120px; object-fit: contain; border-radius: 10px; background: yellow; padding: 10px;">
+                                <p style="margin-top: 0.5rem; font-weight: bold;">MTN Uganda</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="about-section" style="text-align: center; background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); color: white; padding: 2rem; border-radius: var(--border-radius); margin-top: 2rem;">
+                        <h3 style="color: white;">Join Our Mission</h3>
+                        <p style="margin: 1rem 0;">Be part of the agricultural revolution in Uganda. Whether you're a farmer or buyer, we can help you succeed.</p>
+                        <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1rem;">
+                            <a href="register.html" class="btn btn-secondary">Register Now</a>
+                            <a href="contact.html" class="btn btn-primary" style="background-color: var(--secondary-color);">Contact Us</a>
+                        </div>
+                    </div>
+                    
+                    <!-- Contact Section -->
+                    <div class="about-section" style="text-align: center; background: #f8f9fa; padding: 2rem; border-radius: var(--border-radius); margin-top: 2rem;">
+                        <h3><i class="fas fa-headset"></i> Contact Us</h3>
+                        <p style="margin: 1rem 0;">Need help? Reach out to us through any of these channels:</p>
+                        <div style="display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem;">
+                            <!-- Phone -->
+                            <div style="text-align: center;">
+                                <a href="tel:+256727080517" style="display: inline-block; padding: 1rem 1.5rem; background: var(--primary-color); color: white; border-radius: 50px; text-decoration: none;">
+                                    <i class="fas fa-phone"></i> +256 727 080 517
+                                </a>
+                            </div>
+                            <!-- WhatsApp -->
+                            <div style="text-align: center;">
+                                <a href="https://wa.me/256727080517" target="_blank" style="display: inline-block; padding: 1rem 1.5rem; background: #25D366; color: white; border-radius: 50px; text-decoration: none;">
+                                    <i class="fab fa-whatsapp"></i> Chat on WhatsApp
+                                </a>
+                            </div>
+                            <!-- Second WhatsApp -->
+                            <div style="text-align: center;">
+                                <a href="https://wa.me/256769371347" target="_blank" style="display: inline-block; padding: 1rem 1.5rem; background: #25D366; color: white; border-radius: 50px; text-decoration: none;">
+                                    <i class="fab fa-whatsapp"></i> +256 769 371 347
+                                </a>
+                            </div>
+                            <!-- Email -->
+                            <div style="text-align: center;">
+                                <a href="mailto:agrihubu@gmail.com?subject=Contact%20from%20AgriHub%20Website" style="display: inline-block; padding: 1rem 1.5rem; background: #EA4335; color: white; border-radius: 50px; text-decoration: none;">
+                                    <i class="fas fa-envelope"></i> agrihubu@gmail.com
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-links">
+                <a href="home.html">Home</a>
+                <a href="products.html">Products</a>
+                <a href="sell.html">Sell</a>
+                <a href="contact.html">Contact</a>
+                <a href="about.html">About</a>
+            </div>
+            <p>&copy; 2026 Agriculture Hub Uganda. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

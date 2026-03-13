@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta http-equiv="X-Frame-Options" content="SAMEORIGIN">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Agricultural Products Marketplace - Agriculture Hub Uganda</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#2E7D32">
+    <meta name="description" content="AgriHub - Connect farmers with buyers. Buy and sell agricultural products online in Uganda.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="AgriHub">
+    <meta name="application-name" content="AgriHub">
+    <meta name="msapplication-TileColor" content="#2E7D32">
+    <meta name="msapplication-tap-highlight" content="no">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="images/agrihublogo.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="images/agrihublogo.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/agrihublogo.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="images/agrihublogo.png">
+    
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" href="images/agrihublogo.png" sizes="32x32">
+    <style>
+        /* Round app icon styling */
+        .apple-touch-icon, link[rel="apple-touch-icon"] {
+            border-radius: 50%;
+            -webkit-border-radius: 50%;
+        }
+    </style>
+    <link rel="icon" type="image/png" href="images/agrihublogo.png" sizes="16x16">
+    <link rel="shortcut icon" href="images/agrihublogo.png">
+    
+    <!-- PWA Splash Screen Styles (iOS) -->
+    <style>
+        html {
+            height: 100%;
+        }
+        body {
+            min-height: 100%;
+        }
+        @media (display-mode: standalone) {
+            body {
+                -webkit-user-select: none;
+                user-select: none;
+            }
+        }
+    </style>
+    
+    <link rel="stylesheet" href="style.css">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registered: ', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('ServiceWorker registration failed: ', error);
+                    });
+            });
+        }
+        
+        // Handle PWA install prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            // Show install button or notification
+            console.log('PWA install prompt available');
+        });
+        
+        window.addEventListener('appinstalled', () => {
+            deferredPrompt = null;
+            console.log('PWA installed successfully');
+        });
+    </script>
+    
+    <!-- Splash Screen CSS -->
+    <link rel="stylesheet" href="splash-screen.css">
+    
+    <!-- PWA Install Banner -->
+    <script src="install-banner.js"></script>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <img src="images/agrihublogo.png" alt="AgriHub" class="splash-logo">
+        <div class="splash-title">AgriHub</div>
+        <div class="splash-tagline">Agricultural Marketplace</div>
+        <div class="splash-spinner"></div>
+    </div>
+    <script>
+        // Hide splash screen after page loads
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                if (splash) {
+                    splash.classList.add('hidden');
+                    setTimeout(() => {
+                        splash.style.display = 'none';
+                    }, 300);
+                }
+            }, 1500);
+        });
+    </script>
+    <!-- Header / Navigation -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <a href="home.html" style="text-decoration: none;">
+                        <img src="images/agrihublogo.png" alt="AgriHub Logo" style="height: 70px; width: 70px; border-radius: 50%; object-fit: cover;">
+                    </a>
+                </div>
+                <div class="menu-toggle" onclick="toggleMenu()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <nav id="mainNav">
+                    <ul>
+                        <li><a href="home.html" class="active">Home</a></li>
+                        <li><a href="products.html">Products</a></li>
+                        <li><a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart</a></li>
+                        <li><a href="sell.html">Sell Product</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                        <li><a href="about.html">About</a></li>
+                        <li><a href="login.html" class="btn btn-primary">Login</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h2>Buy and Sell Agricultural Products Online</h2>
+            <p>Connecting Ugandan farmers directly to buyers for fair prices and better market access. Reduce post-harvest losses and promote transparent trading.</p>
+            <div class="hero-buttons">
+                <a href="products.html" class="btn btn-primary">Browse Products</a>
+                <a href="sell.html" class="btn btn-secondary">Start Selling</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Advertisement Banner -->
+    <div style="background: #f8f9fa; padding: 20px; text-align: center; margin: 20px 0;">
+        <div style="max-width: 728px; height: 90px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); margin: 0 auto; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: white;">
+            <!-- Replace this with your AdSense code -->
+            <div>
+                <p style="margin: 0; font-size: 1.1rem; font-weight: 600;">Advertisement</p>
+                <p style="margin: 5px 0 0; font-size: 0.85rem; opacity: 0.8;">Place your ad here - 728x90</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main>
+        <div class="container">
+            <!-- Features Section -->
+            <section class="features-section">
+                <h2>Why Choose Agriculture Hub?</h2>
+                <div class="features">
+                    <div class="feature-card fade-in">
+                        <div class="feature-icon">
+                            <i class="fas fa-hand-holding-usd"></i>
+                        </div>
+                        <h3>Fair Prices</h3>
+                        <p>Connect directly with buyers and sell your products at fair market prices without middlemen.</p>
+                    </div>
+                    <div class="feature-card fade-in">
+                        <div class="feature-icon">
+                            <i class="fas fa-store"></i>
+                        </div>
+                        <h3>Wide Market Access</h3>
+                        <p>Access a larger customer base beyond your local area. Reach buyers across Uganda.</p>
+                    </div>
+                    <div class="feature-card fade-in">
+                        <div class="feature-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h3>Secure Trading</h3>
+                        <p>Our platform ensures transparent transactions and secure communication between parties.</p>
+                    </div>
+                    <div class="feature-card fade-in">
+                        <div class="feature-icon">
+                            <i class="fas fa-truck"></i>
+                        </div>
+                        <h3>Easy Delivery</h3>
+                        <p>Coordinate delivery arrangements directly with buyers through our messaging system.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- How It Works Section -->
+            <section>
+                <h2>How It Works</h2>
+                <div class="features">
+                    <div class="feature-card fade-in">
+                        <div class="feature-icon">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <h3>1. Register</h3>
+                        <p>Create an account as a farmer or buyer. Verification ensures safe trading.</p>
+                    </div>
+                    <div class="feature-card fade-in">
+                        <div class="feature-icon">
+                            <i class="fas fa-seedling"></i>
+                        </div>
+                        <h3>2. List Products</h3>
+                        <p>Farmers list their agricultural products with prices and descriptions.</p>
+                    </div>
+                    <div class="feature-card fade-in">
+                        <div class="feature-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <h3>3. Browse & Buy</h3>
+                        <p>Buyers search for products and connect with sellers directly.</p>
+                    </div>
+                    <div class="feature-card fade-in">
+                        <div class="feature-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <h3>4. Trade</h3>
+                        <p>Negotiate and complete transactions with our secure platform.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Featured Products Section -->
+            <section class="featured-products">
+                <h2>Featured Products</h2>
+                <div id="featuredProductsList" class="product-list">
+                    <!-- Products will be loaded dynamically from localStorage -->
+                </div>
+                <div style="text-align: center; margin-top: 2rem;">
+                    <a href="products.html" class="btn btn-primary">View All Products</a>
+                </div>
+            </section>
+
+            <!-- CTA Section -->
+            <section id="ctaSection" style="text-align: center; background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); color: white; padding: 3rem; border-radius: var(--border-radius);">
+                <h2 style="color: white;">Ready to Get Started?</h2>
+                <p style="margin-bottom: 2rem; opacity: 0.9;">Join thousands of farmers and buyers already trading on our platform.</p>
+                <div style="display: flex; gap: 1rem; justify-content: center;">
+                    <a href="register.html" class="btn btn-secondary">Register as Farmer</a>
+                    <a href="products.html" class="btn btn-primary" style="background-color: var(--secondary-color);">Browse Products</a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-links">
+                <a href="home.html">Home</a>
+                <a href="products.html">Products</a>
+                <a href="sell.html">Sell</a>
+                <a href="contact.html">Contact</a>
+                <a href="about.html">About</a>
+            </div>
+            <p>&copy; 2026 Agriculture Hub Uganda. All Rights Reserved.</p>
+            <p style="font-size: 0.9rem; opacity: 0.7; margin-top: 0.5rem;">
+                Connecting Farmers to Buyers | Promoting Fair Trade in Uganda
+            </p>
+        </div>
+    </footer>
+
+    <!-- Firebase Auth (Compat version) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="firebase-client.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Update navigation based on login status
+        document.addEventListener('DOMContentLoaded', function() {
+            var nav = document.getElementById('mainNav');
+            var user = getCurrentUser();
+            
+            if (user) {
+                var navHtml = '<ul>';
+                navHtml += '<li><a href="home.html" class="active">Home</a></li>';
+                navHtml += '<li><a href="products.html">Products</a></li>';
+                navHtml += '<li><a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart</a></li>';
+                
+                if (user.userType === 'farmer') {
+                    navHtml += '<li><a href="sell.html">Sell Product</a></li>';
+                    navHtml += '<li><a href="dashboard-farmer.html">My Dashboard</a></li>';
+                } else if (user.userType === 'admin') {
+                    navHtml += '<li><a href="admin/dashboard.html">Admin Panel</a></li>';
+                } else {
+                    navHtml += '<li><a href="dashboard-buyer.html">My Dashboard</a></li>';
+                }
+                
+                navHtml += '<li><a href="login.html" onclick="logoutUser(); return false;">Logout</a></li>';
+                navHtml += '</ul>';
+                nav.innerHTML = navHtml;
+                
+                // Hide CTA section for logged in users
+                var ctaSection = document.getElementById('ctaSection');
+                if (ctaSection) {
+                    ctaSection.style.display = 'none';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

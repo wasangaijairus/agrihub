@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta http-equiv="X-Frame-Options" content="SAMEORIGIN">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Browse Products - Agriculture Hub Uganda</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#2E7D32">
+    <meta name="description" content="Browse agricultural products from Ugandan farmers - fresh produce, grains, vegetables, and more.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="AgriHub">
+    <meta name="application-name" content="AgriHub">
+    <meta name="msapplication-TileColor" content="#2E7D32">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="images/agrihublogo.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/agrihublogo.png">
+    <style>
+        /* Round app icon styling */
+        .apple-touch-icon, link[rel="apple-touch-icon"] {
+            border-radius: 50%;
+            -webkit-border-radius: 50%;
+        }
+    </style>
+    
+    <!-- Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(registration => console.log('ServiceWorker registered: ', registration.scope))
+                    .catch(error => console.log('ServiceWorker registration failed: ', error));
+            });
+        }
+    </script>
+    
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header / Navigation -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <a href="home.html" style="text-decoration: none;">
+                        <img src="images/agrihublogo.png" alt="AgriHub Logo" style="height: 70px; width: 70px; border-radius: 50%; object-fit: cover;">
+                    </a>
+                </div>
+                <div class="menu-toggle" onclick="toggleMenu()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <nav id="mainNav">
+                    <ul>
+                        <li><a href="home.html">Home</a></li>
+                        <li><a href="products.html" class="active">Products</a></li>
+                        <li><a href="sell.html">Sell Product</a></li>
+                        <li><a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                        <li><a href="about.html">About</a></li>
+                        <li><a href="login.html" class="btn btn-primary">Login</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <div class="container">
+            <section>
+                <h2>Browse Agricultural Products</h2>
+                
+                <!-- Search and Filters -->
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search for products (e.g., cassava, maize, beans)...">
+                    <button class="btn btn-primary" onclick="searchProducts()">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>Category:</label>
+                        <select id="categoryFilter" onchange="filterProducts()">
+                            <option value="">All Categories</option>
+                            <option value="cereals">Cereals</option>
+                            <option value="legumes">Legumes</option>
+                            <option value="vegetables">Vegetables</option>
+                            <option value="fruits">Fruits</option>
+                            <option value="cash-crops">Cash Crops</option>
+                            <option value="livestock">Livestock</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Region:</label>
+                        <select id="regionFilter" onchange="filterProducts()">
+                            <option value="">All Regions</option>
+                            <option value="central">Central Uganda</option>
+                            <option value="eastern">Eastern Uganda</option>
+                            <option value="western">Western Uganda</option>
+                            <option value="northern">Northern Uganda</option>
+                            <option value="south-western">South Western Uganda</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Price Range:</label>
+                        <select id="priceFilter" onchange="filterProducts()">
+                            <option value="">All Prices</option>
+                            <option value="0-5000">UGX 0 - 5,000</option>
+                            <option value="5000-10000">UGX 5,000 - 10,000</option>
+                            <option value="10000-20000">UGX 10,000 - 20,000</option>
+                            <option value="20000+">UGX 20,000+</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Sort By:</label>
+                        <select id="sortFilter" onchange="sortProducts()">
+                            <option value="newest">Newest First</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Products Grid -->
+                <div class="product-list" id="productList">
+                    <!-- Products will be loaded dynamically from localStorage -->
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination">
+                    <a href="#" class="active">1</a>
+                    <a href="#">2</a>
+                    <a href="#">3</a>
+                    <a href="#">4</a>
+                    <a href="#">Next</a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Product Detail Modal -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <div id="modalBody">
+                <!-- Product details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-links">
+                <a href="home.html">Home</a>
+                <a href="products.html">Products</a>
+                <a href="sell.html">Sell</a>
+                <a href="contact.html">Contact</a>
+                <a href="about.html">About</a>
+            </div>
+            <p>&copy; 2026 Agriculture Hub Uganda. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Firebase Auth (Compat version) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="firebase-client.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Update navigation based on login status
+        document.addEventListener('DOMContentLoaded', function() {
+            var nav = document.getElementById('mainNav');
+            var user = getCurrentUser();
+            
+            if (user) {
+                var navHtml = '<ul>';
+                navHtml += '<li><a href="home.html">Home</a></li>';
+                navHtml += '<li><a href="products.html" class="active">Products</a></li>';
+                navHtml += '<li><a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart</a></li>';
+                
+                if (user.userType === 'farmer') {
+                    navHtml += '<li><a href="sell.html">Sell Product</a></li>';
+                    navHtml += '<li><a href="dashboard-farmer.html">My Dashboard</a></li>';
+                } else {
+                    navHtml += '<li><a href="dashboard-buyer.html">My Dashboard</a></li>';
+                }
+                
+                navHtml += '<li><a href="login.html" onclick="logoutUser(); return false;">Logout</a></li>';
+                navHtml += '</ul>';
+                nav.innerHTML = navHtml;
+            }
+        });
+    </script>
+</body>
+</html>

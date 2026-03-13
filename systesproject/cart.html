@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta http-equiv="X-Frame-Options" content="SAMEORIGIN">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Shopping Cart - Agriculture Hub Uganda</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#2E7D32">
+    <meta name="description" content="View and manage your shopping cart on AgriHub marketplace.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="AgriHub">
+    <meta name="application-name" content="AgriHub">
+    <meta name="msapplication-TileColor" content="#2E7D32">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="images/agrihublogo.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/agrihublogo.png">
+    <style>
+        /* Round app icon styling */
+        .apple-touch-icon, link[rel="apple-touch-icon"] {
+            border-radius: 50%;
+            -webkit-border-radius: 50%;
+        }
+    </style>
+    
+    <!-- Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(registration => console.log('ServiceWorker registered: ', registration.scope))
+                    .catch(error => console.log('ServiceWorker registration failed: ', error));
+            });
+        }
+    </script>
+    
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .cart-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .cart-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .cart-items {
+            background: var(--white);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+        
+        .cart-item {
+            display: flex;
+            gap: 1.5rem;
+            padding: 1.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+        
+        .cart-item img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        
+        .cart-item-details {
+            flex: 1;
+        }
+        
+        .cart-item-details h4 {
+            margin: 0 0 0.5rem;
+            color: var(--primary-dark);
+        }
+        
+        .cart-item-details .price {
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .quantity-control button {
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-light);
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .quantity-control button:hover {
+            background: var(--primary-color);
+            color: var(--white);
+            border-color: var(--primary-color);
+        }
+        
+        .quantity-control span {
+            min-width: 30px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .cart-item-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: space-between;
+        }
+        
+        .cart-item-actions .subtotal {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--primary-dark);
+        }
+        
+        .cart-summary {
+            background: var(--white);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            height: fit-content;
+            position: sticky;
+            top: 2rem;
+        }
+        
+        .cart-summary h4 {
+            margin: 0 0 1.5rem;
+            color: var(--primary-dark);
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        
+        .summary-row.total {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-dark);
+            border-top: 2px solid var(--border-color);
+            padding-top: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .empty-cart {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+        
+        .empty-cart i {
+            font-size: 5rem;
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+        
+        .empty-cart h3 {
+            margin-bottom: 0.5rem;
+            color: var(--primary-dark);
+        }
+        
+        .empty-cart p {
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header / Navigation -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <a href="home.html" style="text-decoration: none;">
+                        <img src="images/agrihublogo.png" alt="AgriHub Logo" style="height: 70px; width: 70px; border-radius: 50%; object-fit: cover;">
+                    </a>
+                </div>
+                <div class="menu-toggle" onclick="toggleMenu()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <nav id="mainNav">
+                    <ul>
+                        <li><a href="home.html">Home</a></li>
+                        <li><a href="products.html">Products</a></li>
+                        <li><a href="sell.html">Sell Product</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                        <li><a href="about.html">About</a></li>
+                        <li><a href="login.html" class="btn btn-primary">Login</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <div class="container">
+            <section>
+                <h2><i class="fas fa-shopping-cart"></i> Shopping Cart</h2>
+                
+                <!-- Alert Messages -->
+                <div id="alertMessage"></div>
+
+                <div class="cart-container" id="cartContainer">
+                    <!-- Cart Items -->
+                    <div class="cart-items" id="cartItems">
+                        <!-- Cart items will be loaded dynamically -->
+                    </div>
+                    
+                    <!-- Cart Summary -->
+                    <div class="cart-summary" id="cartSummary">
+                        <!-- Summary will be loaded dynamically -->
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <button class="btn btn-success" style="width: 100%;" onclick="checkout()">
+                            <i class="fas fa-check"></i> Proceed to Checkout
+                        </button>
+                        <button class="btn btn-outline" style="width: 100%; margin-top: 0.5rem;" onclick="clearCart()">
+                            Clear Cart
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-links">
+                <a href="home.html">Home</a>
+                <a href="products.html">Products</a>
+                <a href="sell.html">Sell</a>
+                <a href="contact.html">Contact</a>
+                <a href="about.html">About</a>
+            </div>
+            <p>&copy; 2026 Agriculture Hub Uganda. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Payment Info Modal -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closePaymentModal()">&times;</span>
+            <div style="text-align: center;">
+                <i class="fas fa-info-circle" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 1rem;"></i>
+                <h3 style="margin-bottom: 1rem;">Payment Information</h3>
+                <p>Payments are made ON DELIVERY ONLY.</p>
+                <p style="margin-top: 1rem;">Thank you for your understanding.</p>
+                <button class="btn btn-primary" onclick="closePaymentModal()" style="margin-top: 1.5rem;">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Auth (Compat version) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="firebase-client.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Check if user is logged in before allowing access to cart page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Update navigation based on login status
+            var nav = document.getElementById('mainNav');
+            var user = getCurrentUser();
+            
+            if (user) {
+                var navHtml = '<ul>';
+                navHtml += '<li><a href="home.html">Home</a></li>';
+                navHtml += '<li><a href="products.html">Products</a></li>';
+                
+                if (user.userType === 'farmer') {
+                    navHtml += '<li><a href="sell.html">Sell Product</a></li>';
+                    navHtml += '<li><a href="dashboard-farmer.html">My Dashboard</a></li>';
+                } else {
+                    navHtml += '<li><a href="dashboard-buyer.html">My Dashboard</a></li>';
+                }
+                
+                navHtml += '<li><a href="login.html" onclick="logoutUser(); return false;">Logout</a></li>';
+                navHtml += '</ul>';
+                nav.innerHTML = navHtml;
+            }
+            
+            if (!isLoggedIn()) {
+                var message = '<div style="display: flex; justify-content: center; align-items: center; height: 100vh; flex-direction: column; text-align: center; padding: 2rem;">';
+                message += '<i class="fas fa-lock" style="font-size: 4rem; color: var(--text-light); margin-bottom: 1rem;"></i>';
+                message += '<h2>Login Required</h2>';
+                message += '<p style="color: var(--text-light); margin-bottom: 1.5rem;">You must be logged in to view your cart.</p>';
+                message += '<a href="login.html" class="btn btn-primary">Login or Register</a></div>';
+                document.body.innerHTML = message;
+            }
+        });
+    </script>
+</body>
+</html>

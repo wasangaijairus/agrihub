@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta http-equiv="X-Frame-Options" content="SAMEORIGIN">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Admin Login - AgriHub Uganda</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#1a237e">
+    <meta name="description" content="AgriHub Admin Login - Manage the agricultural marketplace.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="AgriHub Admin">
+    <meta name="application-name" content="AgriHub Admin">
+    <meta name="msapplication-TileColor" content="#1a237e">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="../manifest.json">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="../images/agrihublogo.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/agrihublogo.png">
+    <style>
+        /* Round app icon styling */
+        .apple-touch-icon, link[rel="apple-touch-icon"] {
+            border-radius: 50%;
+            -webkit-border-radius: 50%;
+        }
+    </style>
+    
+    <!-- Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('../service-worker.js')
+                    .then(registration => console.log('ServiceWorker registered: ', registration.scope))
+                    .catch(error => console.log('ServiceWorker registration failed: ', error));
+            });
+        }
+    </script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a237e 0%, #3949ab 50%, #1a237e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .admin-login-container {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .admin-login-box {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        .admin-login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .admin-login-header .logo {
+            width: 80px;
+            height: 80px;
+            background: #1a237e;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .admin-login-header .logo i {
+            font-size: 2.5rem;
+            color: white;
+        }
+
+        .admin-login-header h1 {
+            color: #1a237e;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .admin-login-header p {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #1a237e;
+        }
+
+        .admin-btn {
+            width: 100%;
+            padding: 14px;
+            background: #1a237e;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .admin-btn:hover {
+            background: #3949ab;
+        }
+
+        .admin-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .admin-btn.loading {
+            opacity: 0.7;
+        }
+
+        .admin-alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .admin-alert.show {
+            display: block;
+        }
+
+        .admin-alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .admin-alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .links-section {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .links-section a {
+            color: #1a237e;
+            text-decoration: none;
+            font-size: 0.9rem;
+            display: block;
+            margin: 8px 0;
+        }
+
+        .links-section a:hover {
+            text-decoration: underline;
+        }
+
+        .security-badge {
+            text-align: center;
+            margin-top: 25px;
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .security-badge i {
+            color: #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-login-container">
+        <div class="admin-login-box">
+            <div class="admin-login-header">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h1>Admin Login</h1>
+                <p>Enter your credentials to access the admin panel</p>
+            </div>
+
+            <div id="adminAlert" class="admin-alert"></div>
+
+            <form id="adminLoginForm" onsubmit="submitLogin(event)">
+                <div class="form-group">
+                    <label for="adminEmail"><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" id="adminEmail" placeholder="Enter admin email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="adminPassword"><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="adminPassword" placeholder="Enter password" required>
+                </div>
+
+                <button type="submit" class="admin-btn" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </form>
+
+            <div class="links-section">
+                <a href="forgot-password.html">Forgot Password?</a>
+                <a href="register.html">Register New Admin</a>
+            </div>
+
+            <div class="security-badge">
+                <i class="fas fa-lock"></i> Secure Admin Access
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Auth -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script>
+        // Initialize Firebase
+        firebase.initializeApp({
+            apiKey: "AIzaSyCyfni0Yn_L-y1c3cyWTLu4AGuF4niKmr4",
+            authDomain: "agrihub-18d07.firebaseapp.com",
+            projectId: "agrihub-18d07",
+            storageBucket: "agrihub-18d07.firebasestorage.app",
+            messagingSenderId: "73858159821",
+            appId: "1:73858159821:web:6383325ee3aa46a1b14584"
+        });
+
+        // Create default admin only if no admins exist
+        function setupDefaultAdmin() {
+            const existingAdmins = JSON.parse(localStorage.getItem('agrihub_admins') || '[]');
+            
+            // Only create default admin if no admins exist
+            if (existingAdmins.length === 0) {
+                const defaultAdmin = {
+                    uid: 'admin_default_' + Date.now(),
+                    name: 'Main Admin',
+                    email: 'admin@agrihub.ug',
+                    password: 'admin123',
+                    userType: 'admin',
+                    createdAt: new Date().toISOString()
+                };
+                
+                localStorage.setItem('agrihub_admins', JSON.stringify([defaultAdmin]));
+                console.log('Default admin created');
+            } else {
+                console.log('Existing admins preserved:', existingAdmins.length);
+            }
+        }
+        setupDefaultAdmin();
+        
+        // Check if already logged in
+        if (localStorage.getItem('agrihub_admin')) {
+            const admin = JSON.parse(localStorage.getItem('agrihub_admin'));
+            if (admin && admin.userType === 'admin') {
+                window.location.href = 'dashboard.html';
+            }
+        }
+
+        function showAlert(message, type) {
+            const alert = document.getElementById('adminAlert');
+            alert.textContent = message;
+            alert.className = 'admin-alert show ' + type;
+            
+            setTimeout(function() {
+                alert.classList.remove('show');
+            }, 5000);
+        }
+
+        function submitLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('adminEmail').value.trim();
+            const password = document.getElementById('adminPassword').value;
+            const loginBtn = document.getElementById('loginBtn');
+            
+            // First try localStorage auth
+            const admins = JSON.parse(localStorage.getItem('agrihub_admins') || '[]');
+            const localAdmin = admins.find(a => a.email === email && a.password === password);
+            
+            if (localAdmin) {
+                // Local auth success
+                loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+                loginBtn.disabled = true;
+                
+                setTimeout(function() {
+                    localStorage.setItem('agrihub_admin', JSON.stringify({
+                        uid: localAdmin.uid,
+                        email: localAdmin.email,
+                        name: localAdmin.name,
+                        userType: 'admin',
+                        isAdmin: true
+                    }));
+                    
+                    showAlert('Login successful!', 'success');
+                    window.location.href = 'dashboard.html';
+                }, 500);
+                return;
+            }
+            
+            // If local fails, try Firebase auth
+            loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+            loginBtn.disabled = true;
+            
+            firebase.auth().signInWithEmailAndPassword(email, password)
+                .then(function(userCredential) {
+                    const user = userCredential.user;
+                    
+                    const adminExists = admins.find(a => a.email === email);
+                    
+                    if (adminExists) {
+                        localStorage.setItem('agrihub_admin', JSON.stringify({
+                            uid: user.uid,
+                            email: user.email,
+                            name: adminExists.name || 'Admin',
+                            userType: 'admin',
+                            isAdmin: true
+                        }));
+                        
+                        showAlert('Login successful via Firebase!', 'success');
+                        window.location.href = 'dashboard.html';
+                    } else {
+                        // User exists in Firebase - add them as admin automatically
+                        const newAdmin = {
+                            uid: user.uid,
+                            name: user.displayName || user.email.split('@')[0],
+                            email: user.email,
+                            userType: 'admin',
+                            createdAt: new Date().toISOString()
+                        };
+                        
+                        admins.push(newAdmin);
+                        localStorage.setItem('agrihub_admins', JSON.stringify(admins));
+                        
+                        localStorage.setItem('agrihub_admin', JSON.stringify(newAdmin));
+                        
+                        showAlert('Login successful! Admin access granted.', 'success');
+                        window.location.href = 'dashboard.html';
+                    }
+                })
+                .catch(function(error) {
+                    console.error('Login error:', error);
+                    showAlert('Invalid email or password.', 'error');
+                    loginBtn.disabled = false;
+                    loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
+                });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta http-equiv="X-Frame-Options" content="SAMEORIGIN">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Admin Dashboard - Agriculture Hub Uganda</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#1a237e">
+    <meta name="description" content="AgriHub Admin Dashboard - Manage the marketplace.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="AgriHub Admin">
+    <meta name="application-name" content="AgriHub Admin">
+    <meta name="msapplication-TileColor" content="#1a237e">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="../manifest.json">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="../images/agrihublogo.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/agrihublogo.png">
+    <style>
+        /* Round app icon styling */
+        .apple-touch-icon, link[rel="apple-touch-icon"] {
+            border-radius: 50%;
+            -webkit-border-radius: 50%;
+        }
+    </style>
+    
+    <!-- Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('../service-worker.js')
+                    .then(registration => console.log('ServiceWorker registered: ', registration.scope))
+                    .catch(error => console.log('ServiceWorker registration failed: ', error));
+            });
+        }
+    </script>
+    
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --admin-primary: #1a237e;
+            --admin-dark: #0d1642;
+            --admin-light: #3949ab;
+        }
+        
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar */
+        .admin-sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, var(--admin-primary), var(--admin-dark));
+            color: white;
+            padding: 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        .admin-sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+        
+        .admin-sidebar-header h2 {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+        
+        .admin-sidebar-header p {
+            margin: 5px 0 0;
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+        
+        .admin-sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .admin-sidebar-menu li {
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .admin-sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s;
+            gap: 10px;
+        }
+        
+        .admin-sidebar-menu li a:hover,
+        .admin-sidebar-menu li a.active {
+            background: rgba(255,255,255,0.1);
+            border-left: 3px solid #4CAF50;
+        }
+        
+        .admin-sidebar-menu li a i {
+            width: 20px;
+        }
+        
+        /* Main Content */
+        .admin-main {
+            flex: 1;
+            margin-left: 260px;
+            padding: 0;
+        }
+        
+        .admin-header {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .admin-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: var(--admin-primary);
+        }
+        
+        .admin-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .admin-search {
+            position: relative;
+        }
+        
+        .admin-search input {
+            padding: 0.5rem 1rem 0.5rem 2.5rem;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            width: 200px;
+            transition: all 0.3s ease;
+        }
+        
+        .admin-search input:focus {
+            width: 280px;
+            border-color: var(--admin-primary);
+            box-shadow: 0 0 0 3px rgba(26, 35, 126, 0.1);
+            outline: none;
+        }
+        
+        .admin-search i {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+        
+        .admin-content {
+            padding: 2rem;
+        }
+        
+        /* Welcome Banner */
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--admin-primary), var(--admin-light));
+            color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+        
+        .welcome-banner h2 {
+            margin: 0 0 0.5rem;
+        }
+        
+        .welcome-banner p {
+            margin: 0;
+            opacity: 0.9;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            cursor: pointer;
+        }
+        
+        .stat-card h3 {
+            margin: 0;
+            font-size: 2rem;
+            color: var(--admin-primary);
+        }
+        
+        .stat-card p {
+            margin: 5px 0 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .stat-card i {
+            font-size: 2rem;
+            color: var(--admin-light);
+            margin-bottom: 10px;
+        }
+        
+        /* Tables */
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+        
+        .table-container h3 {
+            margin: 0 0 1rem;
+            color: var(--admin-primary);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        table th,
+        table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-primary {
+            background: var(--admin-primary);
+            color: white;
+        }
+        
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Notifications */
+        .notification-badge {
+            background: red;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            position: absolute;
+            top: -5px;
+            right: -5px;
+        }
+        
+        .notification-panel {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 50px;
+            width: 300px;
+            background: white;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            border-radius: 8px;
+            z-index: 1000;
+        }
+        
+        .notification-panel.show {
+            display: block;
+        }
+
+        /* ========================================
+           Enhanced Admin Dashboard Styles
+           ======================================== */
+
+        /* Smooth page load animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .admin-container {
+            animation: fadeInUp 0.5s ease;
+        }
+
+        /* Enhanced Sidebar */
+        .admin-sidebar-menu li a {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .admin-sidebar-menu li a::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: #4CAF50;
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .admin-sidebar-menu li a:hover::before,
+        .admin-sidebar-menu li a.active::before {
+            transform: scaleY(1);
+        }
+
+        .admin-sidebar-menu li a:hover {
+            background: rgba(255,255,255,0.15);
+            padding-left: 1.8rem;
+        }
+
+        .admin-sidebar-menu li a i {
+            transition: transform 0.3s ease;
+        }
+
+        .admin-sidebar-menu li a:hover i {
+            transform: scale(1.2);
+        }
+
+        /* Enhanced Stat Cards */
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 60%);
+            transform: rotate(45deg);
+            transition: transform 0.5s ease;
+            opacity: 0;
+        }
+
+        .stat-card:hover::after {
+            transform: rotate(45deg) translate(50%, 50%);
+            opacity: 1;
+        }
+
+        .stat-card i {
+            transition: transform 0.3s ease, color 0.3s ease;
+        }
+
+        .stat-card:hover i {
+            transform: scale(1.3) rotate(10deg);
+        }
+
+        .stat-card h3 {
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover h3 {
+            transform: scale(1.1);
+        }
+
+        /* Enhanced Tables */
+        .table-container {
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
+        }
+
+        .table-container:hover {
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+
+        table tr {
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+
+        table tr:hover {
+            background: linear-gradient(90deg, rgba(26, 35, 126, 0.03), rgba(57, 73, 171, 0.03));
+            transform: scale(1.01);
+        }
+
+        /* Enhanced Buttons */
+        .btn-sm {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .btn-sm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #218838);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--admin-primary), var(--admin-light));
+        }
+
+        .btn-sm:active {
+            transform: translateY(0);
+        }
+
+        /* Welcome Banner Enhancement */
+        .welcome-banner {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2"/></svg>') repeat;
+            background-size: 80px 80px;
+            animation: drift 30s linear infinite;
+        }
+
+        @keyframes drift {
+            from { transform: translateY(0); }
+            to { transform: translateY(-80px); }
+        }
+
+        .welcome-banner h2 {
+            animation: fadeInUp 0.6s ease 0.2s both;
+        }
+
+        .welcome-banner p {
+            animation: fadeInUp 0.6s ease 0.4s both;
+        }
+
+        /* Enhanced Header */
+        .admin-header {
+            transition: box-shadow 0.3s ease;
+        }
+
+        .admin-header:hover {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Tab Transitions */
+        .tab-content {
+            animation: fadeInUp 0.4s ease;
+        }
+
+        /* Scrollbar Styling */
+        .admin-sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .admin-sidebar::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.1);
+        }
+
+        .admin-sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.3);
+            border-radius: 3px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .admin-sidebar {
+                width: 220px;
+            }
+            .admin-main {
+                margin-left: 220px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            
+            .admin-main {
+                margin-left: 0;
+            }
+            
+            .admin-header {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            
+            .admin-content {
+                padding: 1rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+            
+            .stat-card {
+                padding: 1rem;
+            }
+            
+            .stat-card h3 {
+                font-size: 1.5rem;
+            }
+            
+            table {
+                font-size: 0.85rem;
+            }
+            
+            table th, table td {
+                padding: 8px;
+            }
+            
+            .table-container {
+                padding: 1rem;
+                overflow-x: auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .admin-sidebar-menu {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .admin-sidebar-menu li {
+                flex: 0 0 auto;
+            }
+            
+            .admin-sidebar-menu li a {
+                padding: 0.8rem 1rem;
+                font-size: 0.85rem;
+            }
+            
+            .admin-sidebar-header h2 {
+                font-size: 1.1rem;
+            }
+        }
+
+        /* Logout button special styling */
+        .admin-sidebar-menu li:last-child a {
+            background: rgba(220, 53, 69, 0.2);
+        }
+
+        .admin-sidebar-menu li:last-child a:hover {
+            background: rgba(220, 53, 69, 0.4);
+        }
+
+        /* Status badge animations */
+        .status-badge {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .status-badge:hover {
+            transform: scale(1.05);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        /* Focus states for accessibility */
+        .btn-sm:focus,
+        .admin-sidebar-menu li a:focus {
+            outline: 2px solid #4CAF50;
+            outline-offset: 2px;
+        }
+
+        /* Loading state for buttons */
+        .btn-loading {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="admin-sidebar-header">
+                <h2><i class="fas fa-shield-alt"></i> Admin Panel</h2>
+                <p>Agriculture Hub Uganda</p>
+            </div>
+            <ul class="admin-sidebar-menu">
+                <li><a href="#" class="active" onclick="switchTab('overview')"><i class="fas fa-home"></i> Overview</a></li>
+                <li><a href="#" onclick="switchTab('users')"><i class="fas fa-users"></i> All Users</a></li>
+                <li><a href="#" onclick="switchTab('products')"><i class="fas fa-box"></i> All Products</a></li>
+                <li><a href="#" onclick="switchTab('orders')"><i class="fas fa-shopping-cart"></i> All Orders</a></li>
+                <li><a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a></li>
+                <li><a href="#" onclick="switchTab('settings')"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="../home.html" target="_blank"><i class="fas fa-globe"></i> Check Site</a></li>
+                <li><a href="#" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="admin-main">
+            <!-- Header -->
+            <header class="admin-header">
+                <h1>Admin Dashboard</h1>
+                <div class="admin-header-actions">
+                    <div class="admin-search">
+                        <input type="text" placeholder="Search..." id="adminSearch" onkeyup="adminSearch()">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <a href="notifications.html" style="color: var(--admin-primary); font-size: 1.2rem; position: relative; margin-right: 15px;">
+                        <i class="fas fa-bell"></i>
+                        <span id="msgBadge" style="display: none;"></span>
+                    </a>
+                    <span id="adminName"><i class="fas fa-user-shield"></i> Admin</span>
+                    <button class="btn btn-sm" onclick="logoutAdmin()" style="background: #dc3545; color: white;">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Content -->
+            <div class="admin-content">
+                <!-- Overview Tab -->
+                <div id="overview" class="tab-content active">
+                    <div class="welcome-banner">
+                        <h2>Welcome, Admin!</h2>
+                        <p>Manage your platform from this dashboard</p>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card" onclick="switchTab('users')" style="cursor: pointer;">
+                            <i class="fas fa-users"></i>
+                            <h3 id="totalUsers">0</h3>
+                            <p>Total Users</p>
+                        </div>
+                        <div class="stat-card" onclick="switchTab('users')" style="cursor: pointer;">
+                            <i class="fas fa-user-tie"></i>
+                            <h3 id="totalFarmers">0</h3>
+                            <p>Total Farmers</p>
+                        </div>
+                        <div class="stat-card" onclick="switchTab('users')" style="cursor: pointer;">
+                            <i class="fas fa-shopping-bag"></i>
+                            <h3 id="totalBuyers">0</h3>
+                            <p>Total Buyers</p>
+                        </div>
+                        <div class="stat-card" onclick="switchTab('products')" style="cursor: pointer;">
+                            <i class="fas fa-box"></i>
+                            <h3 id="totalProducts">0</h3>
+                            <p>Total Products</p>
+                        </div>
+                        <div class="stat-card" onclick="switchTab('orders')" style="cursor: pointer;">
+                            <i class="fas fa-shopping-cart"></i>
+                            <h3 id="totalOrders">0</h3>
+                            <p>Total Orders</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Users Tab -->
+                <div id="users" class="tab-content">
+                    <div class="table-container">
+                        <h3><i class="fas fa-users"></i> All Users</h3>
+                        <div style="margin-bottom: 1rem;">
+                            <button class="btn btn-primary btn-sm" onclick="filterUsers('all')">All</button>
+                            <button class="btn btn-secondary btn-sm" onclick="filterUsers('farmer')">Farmers</button>
+                            <button class="btn btn-secondary btn-sm" onclick="filterUsers('buyer')">Buyers</button>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Type</th>
+                                    <th>Joined</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <!-- Users loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Products Tab -->
+                <div id="products" class="tab-content">
+                    <div class="table-container">
+                        <h3><i class="fas fa-box"></i> All Products</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Product Name</th>
+                                    <th>Farmer</th>
+                                    <th>Price</th>
+                                    <th>Category</th>
+                                    <th>Region</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody">
+                                <!-- Products loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Orders Tab -->
+                <div id="orders" class="tab-content">
+                    <div class="table-container">
+                        <h3><i class="fas fa-shopping-cart"></i> All Orders</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Buyer</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTableBody">
+                                <!-- Orders loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Settings Tab -->
+                <div id="settings" class="tab-content">
+                    <div class="table-container">
+                        <h3><i class="fas fa-cog"></i> Platform Settings</h3>
+                        <form onsubmit="saveSettings(event)">
+                            <div style="margin-bottom: 1rem;">
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Platform Name</label>
+                                <input type="text" id="platformName" value="Agriculture Hub Uganda" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                            </div>
+                            <div style="margin-bottom: 1rem;">
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Contact Email</label>
+                                <input type="email" id="contactEmail" value="info@agrihub.ug" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                            </div>
+                            <div style="margin-bottom: 1rem;">
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Platform Description</label>
+                                <textarea id="platformDesc" rows="4" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">Connecting Ugandan farmers with buyers across the country.</textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save Settings</button>
+                        </form>
+                    </div>
+                    
+                    <!-- Change Password Link -->
+                    <div class="table-container" style="margin-top: 2rem;">
+                        <h3><i class="fas fa-key"></i> Security</h3>
+                        <p style="margin-bottom: 1rem; color: #666;">Update your admin password to keep your account secure.</p>
+                        <a href="change-password.html" class="btn btn-primary">
+                            <i class="fas fa-key"></i> Change Admin Password
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Firebase Auth (Compat version) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    
+    <!-- Initialize Firebase -->
+    <script>
+        // Initialize Firebase
+        firebase.initializeApp({
+            apiKey: "AIzaSyCyfni0Yn_L-y1c3cyWTLu4AGuF4niKmr4",
+            authDomain: "agrihub-18d07.firebaseapp.com",
+            projectId: "agrihub-18d07",
+            storageBucket: "agrihub-18d07.firebasestorage.app",
+            messagingSenderId: "73858159821",
+            appId: "1:73858159821:web:6383325ee3aa46a1b14584"
+        });
+        
+        // Get Firestore instance
+        const db = firebase.firestore();
+        
+        // Check if admin is logged in - localStorage based
+        document.addEventListener('DOMContentLoaded', function() {
+            const admin = localStorage.getItem('agrihub_admin');
+            
+            if (!admin) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            const user = JSON.parse(admin);
+            
+            if (!user || user.userType !== 'admin') {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            document.getElementById('adminName').textContent = user.name || 'Admin';
+            
+            // Load data
+            loadAdminStats();
+            loadAllUsers();
+            loadAllProducts();
+            loadAllOrders();
+            loadMessageBadge();
+        });
+        
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all menu items
+            document.querySelectorAll('.admin-sidebar-menu a').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked menu item
+            event.target.closest('a').classList.add('active');
+        }
+        
+        // Load admin statistics
+        function loadAdminStats() {
+            // Get users from localStorage only (simpler and more reliable)
+            const users = JSON.parse(localStorage.getItem('agrihub_users') || '[]');
+            const products = JSON.parse(localStorage.getItem('agrihub_products') || '[]');
+            const orders = JSON.parse(localStorage.getItem('agrihub_orders') || '[]');
+            
+            console.log('=== Admin Dashboard Data ===');
+            console.log('Users:', users.length, users);
+            console.log('Products:', products.length, products);
+            console.log('Orders:', orders.length, orders);
+            
+            const farmers = users.filter(u => u.userType === 'farmer' || u.user_type === 'farmer').length;
+            const buyers = users.filter(u => u.userType === 'buyer' || u.user_type === 'buyer').length;
+            
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('totalFarmers').textContent = farmers;
+            document.getElementById('totalBuyers').textContent = buyers;
+            document.getElementById('totalProducts').textContent = products.length;
+            document.getElementById('totalOrders').textContent = orders.length;
+        }
+        
+        // Load message notification badge
+        function loadMessageBadge() {
+            const messages = JSON.parse(localStorage.getItem('agrihub_messages') || '[]');
+            const unread = messages.filter(m => m.status === 'unread').length;
+            const badge = document.getElementById('msgBadge');
+            
+            if (unread > 0) {
+                badge.style.display = 'block';
+                badge.textContent = unread;
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+        
+        // Load all users
+        function loadAllUsers(filter = 'all') {
+            // Get users from localStorage only
+            const users = JSON.parse(localStorage.getItem('agrihub_users') || '[]');
+            displayUsers(users, filter);
+        }
+        
+        function displayUsers(users, filter) {
+            const tbody = document.getElementById('usersTableBody');
+            
+            let filteredUsers = users;
+            if (filter !== 'all') {
+                filteredUsers = users.filter(u => u.userType === filter || u.user_type === filter);
+            }
+            
+            if (filteredUsers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No users found. Register a new user on the site.</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = filteredUsers.map(user => {
+                const date = user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 
+                             (user.created_at ? new Date(user.created_at).toLocaleDateString() : 'N/A');
+                return `
+                    <tr>
+                        <td>${user.name || user.full_name || 'N/A'}</td>
+                        <td>${user.email || 'N/A'}</td>
+                        <td><span style="text-transform: capitalize;">${user.userType || 'N/A'}</span></td>
+                        <td>${date}</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" onclick="deleteUser('${user.email}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // Filter users
+        function filterUsers(type) {
+            loadAllUsers(type);
+        }
+        
+        // Delete user
+        function deleteUser(email) {
+            if (confirm('Are you sure you want to delete this user?')) {
+                let users = JSON.parse(localStorage.getItem('agrihub_users') || '[]');
+                users = users.filter(u => u.email !== email);
+                localStorage.setItem('agrihub_users', JSON.stringify(users));
+                loadAllUsers();
+                loadAdminStats();
+                alert('User deleted successfully');
+            }
+        }
+        
+        // Load all products
+        function loadAllProducts() {
+            const products = JSON.parse(localStorage.getItem('agrihub_products') || '[]');
+            console.log('Products in localStorage:', products);
+            const tbody = document.getElementById('productsTableBody');
+            
+            if (products.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No products found. Add products from sell.html page.</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = products.map(product => {
+                const priceFormatted = new Intl.NumberFormat('en-UG', { style: 'currency', currency: 'UGX' }).format(product.price);
+                const imageHtml = product.image 
+                    ? `<img src="${product.image}" alt="${product.productName}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;">`
+                    : '<i class="fas fa-image" style="font-size: 24px; color: #ccc;"></i>';
+                return `
+                    <tr>
+                        <td>${imageHtml}</td>
+                        <td>${product.productName || 'N/A'}</td>
+                        <td>${product.farmerName || 'N/A'}</td>
+                        <td>${priceFormatted}</td>
+                        <td>${product.category || 'N/A'}</td>
+                        <td>${product.region || 'N/A'}</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" onclick="deleteProduct(${product.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // Delete product
+        function deleteProduct(productId) {
+            if (confirm('Are you sure you want to delete this product?')) {
+                let products = JSON.parse(localStorage.getItem('agrihub_products') || '[]');
+                products = products.filter(p => p.id !== productId);
+                localStorage.setItem('agrihub_products', JSON.stringify(products));
+                loadAllProducts();
+                loadAdminStats();
+                alert('Product deleted successfully');
+            }
+        }
+        
+        // Load all orders
+        function loadAllOrders() {
+            const orders = JSON.parse(localStorage.getItem('agrihub_orders') || '[]');
+            const tbody = document.getElementById('ordersTableBody');
+            
+            if (orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No orders found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = orders.map(order => {
+                const totalFormatted = new Intl.NumberFormat('en-UG', { style: 'currency', currency: 'UGX' }).format(order.total || order.amount || 0);
+                const date = order.createdAt ? new Date(order.createdAt).toLocaleDateString() : 'N/A';
+                const statusClass = 'status-' + (order.status || 'pending');
+                
+                return `
+                    <tr>
+                        <td>#${order.id}</td>
+                        <td>${order.buyerName || 'N/A'}</td>
+                        <td>${totalFormatted}</td>
+                        <td><span class="status-badge ${statusClass}">${order.status || 'pending'}</span></td>
+                        <td>${date}</td>
+                        <td>
+                            <button class="btn btn-success btn-sm" onclick="updateOrderStatus(${order.id}, 'completed')">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteOrder(${order.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // Update order status
+        function updateOrderStatus(orderId, status) {
+            let orders = JSON.parse(localStorage.getItem('agrihub_orders') || '[]');
+            const orderIndex = orders.findIndex(o => o.id === orderId);
+            
+            if (orderIndex !== -1) {
+                orders[orderIndex].status = status;
+                localStorage.setItem('agrihub_orders', JSON.stringify(orders));
+                loadAllOrders();
+                loadAdminStats();
+                alert('Order status updated');
+            }
+        }
+        
+        // Delete order
+        function deleteOrder(orderId) {
+            if (confirm('Are you sure you want to delete this order?')) {
+                let orders = JSON.parse(localStorage.getItem('agrihub_orders') || '[]');
+                orders = orders.filter(o => o.id !== orderId);
+                localStorage.setItem('agrihub_orders', JSON.stringify(orders));
+                loadAllOrders();
+                loadAdminStats();
+                alert('Order deleted successfully');
+            }
+        }
+        
+        // Save settings
+        function saveSettings(event) {
+            event.preventDefault();
+            alert('Settings saved successfully!');
+        }
+        
+        // Logout admin
+        function logoutAdmin() {
+            localStorage.removeItem('agrihub_admin');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>
